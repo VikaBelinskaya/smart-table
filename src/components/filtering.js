@@ -1,46 +1,51 @@
-import {createComparison, defaultRules} from "../lib/compare.js";
+export function initFiltering(elements) {
 
+    // Заполнение списка продавцов
+    const updateIndexes = (elements, indexes) => {
+        Object.keys(indexes).forEach((elementName) => {
+            elements[elementName].append(
+                ...Object.values(indexes[elementName]).map(name => {
+                    const el = document.createElement('option');
+                    el.textContent = name;
+                    el.value = name;
+                    return el;
+                })
+            );
+        });
+    };
 
-const compare = createComparison(defaultRules);
+    // Формирование параметров фильтрации
+    const applyFiltering = (query, state, action) => {
 
-export function initFiltering(elements, indexes) {
-
-    // @todo: #4.1 — заполнить выпадающие списки опциями
-
-    Object.keys(indexes).forEach((elementName) => {
-        elements[elementName].append(
-            ...Object.values(indexes[elementName]).map(name => {
-                const option = document.createElement('option');
-                option.value = name;
-                option.textContent = name;
-                return option;
-            })
-        );
-    });
-
-    return (data, state, action) => {
-
-        // @todo: #4.2 — обработать очистку поля
-
-        if (action && action.name === 'clear') {
-            const field = action.dataset.field;
-            const input = action.parentElement.querySelector('input');
-
-            input.value = '';
-            state[field] = '';
+        // Обработка очистки полей фильтрации
+        if (action && action.name === 'reset') {
+            Object.values(elements).forEach(element => {
+                if (element) {
+                    element.value = '';
+                }
+            });
         }
 
-        // Подготавливаем диапазон суммы
-        const filterState = {
-            ...state,
-            total: [state.totalFrom, state.totalTo]
-        };
+        const filter = {};
 
-        delete filterState.totalFrom;
-        delete filterState.totalTo;
+        Object.keys(elements).forEach(key => {
+            if (elements[key]) {
+                if (
+                    ['INPUT', 'SELECT'].includes(elements[key].tagName) &&
+                    elements[key].value
+                ) {
+                    filter[`filter[${elements[key].name}]`] = elements[key].value;
+                }
+            }
+        });
 
-        // @todo: #4.5 — применить фильтрацию
+        return Object.keys(filter).length
+            ? Object.assign({}, query, filter)
+            : query;
+    };
 
-        return data.filter(row => compare(row, filterState));
-    }
+    return {
+        updateIndexes,
+        applyFiltering
+    };
 }
