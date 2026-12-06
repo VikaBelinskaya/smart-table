@@ -18,12 +18,17 @@ export function initFiltering(elements) {
     const applyFiltering = (query, state, action) => {
 
         // Обработка очистки полей фильтрации
-        if (action && action.name === 'reset') {
+        if (action && action.name === 'clear') {
+            const field = action.dataset.field;
+
             Object.values(elements).forEach(element => {
-                if (element) {
+                if (element && element.name === field) {
                     element.value = '';
                 }
             });
+
+            // Очищаем состояние фильтра
+            state[field] = '';
         }
 
         const filter = {};

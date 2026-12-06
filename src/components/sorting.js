@@ -1,5 +1,3 @@
-import {sortMap} from "../lib/sort.js";
-
 export function initSorting(columns) {
     return (query, state, action) => {
         let field;
@@ -7,17 +5,19 @@ export function initSorting(columns) {
 
         columns.forEach(column => {
             if (column.checked) {
-                field = sortMap[column.name];
+                field = column.name;
                 order = column.dataset.order;
             }
         });
 
-        const sort = (field && order !== 'none')
-            ? `${field}:${order}`
-            : null;
+        const newQuery = { ...query };
 
-        return sort
-            ? Object.assign({}, query, { sort })
-            : query;
+        if (field && order && order !== 'none') {
+            newQuery.sort = `${field}:${order}`;
+        } else {
+            delete newQuery.sort;
+        }
+
+        return newQuery;
     };
 }
