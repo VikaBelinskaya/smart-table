@@ -1,23 +1,39 @@
+
+import {sortMap} from "../lib/sort.js";
+
 export function initSorting(columns) {
     return (query, state, action) => {
-        let field;
-        let order;
+        let field = null;
+        let order = null;
 
-        columns.forEach(column => {
-            if (column.checked) {
-                field = column.name;
-                order = column.dataset.order;
-            }
-        });
+        if (action && action.name === 'sort') {
+            action.dataset.value = sortMap[action.dataset.value];
 
-        const newQuery = { ...query };
+            field = action.dataset.field;
+            order = action.dataset.value;
 
-        if (field && order && order !== 'none') {
-            newQuery.sort = `${field}:${order}`;
+            state.page = 1;
+
+            columns.forEach(column => {
+                if (column.dataset.field !== action.dataset.field) {
+                    column.dataset.value = 'none';
+                }
+            });
         } else {
-            delete newQuery.sort;
+            columns.forEach(column => {
+                if (column.dataset.value !== 'none') {
+                    field = column.dataset.field;
+                    order = column.dataset.value;
+                }
+            });
         }
 
-        return newQuery;
+        const sort = (field && order !== 'none')
+            ? `${field}:${order}`
+            : null;
+
+        return sort
+            ? Object.assign({}, query, {sort})
+            : query;
     };
 }
